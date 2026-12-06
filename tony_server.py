@@ -8,7 +8,7 @@
 #     "azure-cosmos",
 #     "requests",
 #     "httpx",
-#     "modal",
+#     "modal>=1.2",
 #     "onebusaway",
 #     "twilio",
 # ]

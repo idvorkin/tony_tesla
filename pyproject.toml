@@ -26,7 +26,7 @@ dependencies = [
     "python-dateutil",
     "pathlib",
     "onebusaway",
-    "modal",
+    "modal>=1.2",
     "textual>=1.0.0",
     "twilio",
     "pytest",
