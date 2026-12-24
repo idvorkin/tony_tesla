@@ -205,9 +205,14 @@ def library():
     library_stop_id = "1_29249"
     library_arrivals_response = client.arrival_and_departure.list(library_stop_id)
     library_arrivals = library_arrivals_response.data.entry.arrivals_and_departures
-    library_arrivals.sort(key=lambda x: x.predicted_arrival_time, reverse=True)
+
+    def arrival_time_ms(arrival) -> int:
+        # The prediction is 0 when no bus is being tracked
+        return arrival.predicted_arrival_time or arrival.scheduled_arrival_time
+
+    library_arrivals.sort(key=arrival_time_ms, reverse=True)
     for arrival in library_arrivals:
-        at_time = arrival.predicted_arrival_time / 1000
+        at_time = arrival_time_ms(arrival) / 1000
         at_time_pst = datetime.fromtimestamp(at_time)
         # Add 2 minutes buffer
         at_time_pst += timedelta(minutes=2)

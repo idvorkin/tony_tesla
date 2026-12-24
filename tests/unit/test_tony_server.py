@@ -161,16 +161,14 @@ async def test_send_text_ifttt_unit():
         assert "From Tony Tesla at " in kwargs["json"]["value3"]
 
     # Test with missing environment variables
-    with patch.dict(
-        os.environ, {"IFTTT_WEBHOOK_KEY": "", "TONY_API_KEY": "test_secret"}
+    with (
+        patch.dict(os.environ, {"TONY_API_KEY": "test_secret"}),
+        patch("requests.post") as mock_post,
     ):
+        del os.environ["IFTTT_WEBHOOK_KEY"]
         response = await send_text_ifttt_endpoint(params, headers)
-        assert "error" in response["results"][0]["result"].lower()
-        assert (
-            "missing ifttt configuration" in response["results"][0]["result"].lower()
-            or "failed to send webhook request"
-            in response["results"][0]["result"].lower()
-        )
+        assert "missing ifttt configuration" in response["results"][0]["result"].lower()
+        mock_post.assert_not_called()
 
     # Test with request exception
     with patch.dict(os.environ, test_env), patch("requests.post") as mock_post:

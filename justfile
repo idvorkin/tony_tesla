@@ -6,9 +6,9 @@ tony_server := "tony_server.py"
 default:
     @just --list
 
-# Required for pre-commit hook
+# Runs on every commit
 fast-test:
-    @echo "Fast tests - Environment needs setup. Use 'just install' then 'uv pip install -e .[dev]' first."
+    uv run pytest tests/unit -q
 
 install:
     uv pip install --editable .
@@ -30,15 +30,17 @@ test-assistant-dev:
         x-vapi-secret:$TONY_API_KEY
 
 test-read:
-    http POST https://idvorkin--modal-tony-server-journal-read.modal.run date="the cat in the hat" \
+    http POST https://idvorkin--modal-tony-server-fastapi-app.modal.run/journal-read date="the cat in the hat" \
         x-vapi-secret:$TONY_API_KEY \
 
 test-append:
     http POST https://idvorkin--modal-tony-server-fastapi-app.modal.run/journal-append content="ignore this entry" \
         x-vapi-secret:$TONY_API_KEY \
 
-# Test commands
+# Unit and integration tests; test-e2e is separate because it calls the live server
 test:
+    uv run pytest tests/unit tests/integration -n auto
+
 test-debug:
     uv run pytest -v
 

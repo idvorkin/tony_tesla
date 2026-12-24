@@ -5,7 +5,6 @@
 #     "typer",
 #     "icecream",
 #     "rich",
-#     "langchain",
 #     "langchain-core",
 #     "langchain-openai",
 #     "pydantic",
@@ -25,7 +24,7 @@ from langchain_openai import ChatOpenAI
 import httpx
 
 import typer
-from langchain.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 
 from loguru import logger
 from rich.console import Console
@@ -218,6 +217,9 @@ def last_transcript():
     # future add createdAtGe
     calls = [c for c in httpx.get("https://api.vapi.ai/call", headers=headers).json()]
     ic(len(calls))
+    if not calls:
+        print("No calls found")
+        return
     ic(calls[0])
 
 

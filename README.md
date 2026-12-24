@@ -33,8 +33,7 @@ This is my callable life coach! Lots of fun idea to be played with here.
 
 ## Tech
 
-modal deploy tony_server
-point vapi server API at modal serve
+`just deploy` puts `tony_server.py` on Modal; `just run-dev-server` runs a dev copy to point VAPI at.
 
 ### Blog tools now via MCP
 
