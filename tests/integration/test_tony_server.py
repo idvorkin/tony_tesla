@@ -14,7 +14,8 @@ from tony_server import (
     send_text_ifttt_endpoint,
 )
 import json
-from unittest.mock import patch, Mock
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch, Mock
 from pathlib import Path
 
 
@@ -37,6 +38,8 @@ def mock_tony_files():
             Path(__file__).parent.parent.parent / "modal_readonly",
         ),
         patch("tony_server.trusted_journal_read", mock_journal),
+        # It calls the live server and the blog's MCP server
+        patch("tony_server.warm_up_endpoints", AsyncMock()),
     ):
         yield
 
@@ -637,13 +640,36 @@ async def test_send_text_ifttt_integration():
         )
 
     # Test with missing environment variable
-    with patch.dict(os.environ, {"IFTTT_WEBHOOK_KEY": ""}):
-        with patch("tony_server.IFTTT_WEBHOOK_KEY", "IFTTT_WEBHOOK_KEY"):
-            response = await send_text_ifttt_endpoint(params, headers)
-            assert "error" in response["results"][0]["result"].lower()
-            assert (
-                "missing ifttt configuration"
-                in response["results"][0]["result"].lower()
-                or "failed to send webhook request"
-                in response["results"][0]["result"].lower()
-            )
+    with patch.dict(os.environ), patch("requests.post") as mock_post:
+        del os.environ["IFTTT_WEBHOOK_KEY"]
+        response = await send_text_ifttt_endpoint(params, headers)
+        assert "missing ifttt configuration" in response["results"][0]["result"].lower()
+        mock_post.assert_not_called()
+
+
+def test_library_arrivals_without_a_prediction_use_the_schedule(auth_headers):
+    """OneBusAway answers a predicted time of 0 when no bus is being tracked"""
+    # 2025-01-05 09:30 and 09:45 in Seattle
+    trips = [
+        SimpleNamespace(
+            trip_headsign="Downtown",
+            predicted_arrival_time=1736098200000,
+            scheduled_arrival_time=1736097000000,
+        ),
+        SimpleNamespace(
+            trip_headsign="Mt Baker",
+            predicted_arrival_time=0,
+            scheduled_arrival_time=1736099100000,
+        ),
+    ]
+    entry = SimpleNamespace(arrivals_and_departures=trips)
+    with patch("onebusaway.OnebusawaySDK") as sdk:
+        sdk.return_value.arrival_and_departure.list.return_value = SimpleNamespace(
+            data=SimpleNamespace(entry=entry)
+        )
+        response = TestClient(app).post(
+            "/library-arrivals", json={}, headers=auth_headers
+        )
+    assert response.json()["results"][0]["result"] == str(
+        ["Downtown arriving at 09:30 AM", "Mt Baker arriving at 09:45 AM"]
+    )

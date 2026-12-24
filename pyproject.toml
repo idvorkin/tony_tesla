@@ -16,7 +16,7 @@ dependencies = [
     "rich",
     "pydantic",
     "loguru",
-    "langchain",
+    "langchain-core",
     "langchain-openai",
     "httpx",
     "fastapi",

@@ -367,7 +367,8 @@ async def library_arrivals_endpoint(params: Dict, headers=Depends(get_headers)):
     trips = response.data.entry.arrivals_and_departures
     arrivals: list[str] = []
     for trip in trips:
-        at_time = trip.predicted_arrival_time / 1000
+        # The prediction is 0 when no bus is being tracked
+        at_time = (trip.predicted_arrival_time or trip.scheduled_arrival_time) / 1000
         at_time_pst = datetime.datetime.fromtimestamp(
             at_time, tz=ZoneInfo("America/Los_Angeles")
         )

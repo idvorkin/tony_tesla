@@ -77,7 +77,7 @@ def all_files(date: str = None):
 
 class JournalItemModel(BaseModel):
     id: str
-    user: str
+    user: str = ""  # tony_server.py creates journals without one
     content: str
 
 
@@ -114,14 +114,14 @@ def replace_journal(new_journal_path: str = "ignored"):
     container = client.get_database_client(JOURNAL_DATABASE_ID).get_container_client(
         JOURNAL_ID_CONTAINER
     )
-    items = [JournalItemModel(**item) for item in container.read_all_items()]
+    items = list(container.read_all_items())
     if len(items) != 1:
-        print("more then one journal entry -- oops")
+        print(f"expected one journal entry, found {len(items)} -- oops")
         ic(items)
         return
 
     # Get the content of the first element.
-    original_journal_content = items[0].content
+    original_journal_content = items[0]["content"]
 
     # backup the elesment
     date_string = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -132,9 +132,8 @@ def replace_journal(new_journal_path: str = "ignored"):
         ic("too short:", new_journal_content)
         return
 
-    updated_journal_item = items[0].model_copy()
-    updated_journal_item.content = new_journal_content
-    container.upsert_item(updated_journal_item.model_dump())
+    # Keep every other field: one of them is the partition key
+    container.upsert_item({**items[0], "content": new_journal_content})
 
 
 @app.command()
