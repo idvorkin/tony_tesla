@@ -65,7 +65,7 @@ jobs:
         mkdir -p test-results/python/coverage
         # Try to run coverage, but don't fail if tests fail
         set +e
-        pytest --cov=. --cov-report=xml --cov-report=term-missing --cov-report=html:test-results/python/coverage
+        pytest tests/unit tests/integration --cov=. --cov-report=xml --cov-report=term-missing --cov-report=html:test-results/python/coverage
         cov_exit_code=$?
         set -e
         
@@ -161,13 +161,16 @@ jobs:
         git config --global --add safe.directory "${GITHUB_WORKSPACE}"
     
     # Manually manage the test-results branch
+    # Only on main: a pull request from a fork may not push here
     - name: Checkout test-results branch
+      if: github.event_name == 'push'
       uses: actions/checkout@v3
       with:
         ref: test-results
         path: temp-test-results
     
     - name: Update test-results branch
+      if: github.event_name == 'push'
       run: |
         # Copy all files from test-results to temp-test-results
         mkdir -p temp-test-results/test-results/python
@@ -193,3 +196,8 @@ jobs:
         name: python-coverage
         path: test-results/python/coverage/
         retention-days: 30
+
+    # Last, so the badges are updated either way
+    - name: Fail if tests failed
+      if: always()
+      run: test "$UNIT_TEST_EXIT" = 0 && test "$INTEGRATION_TEST_EXIT" = 0
