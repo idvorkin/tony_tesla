@@ -54,13 +54,13 @@ Tony Tesla is an AI-powered callable life coach built with FastAPI and Modal for
   - Warmup logic for endpoints to reduce cold-start latency
 
 - **tony.py**: CLI for managing VAPI calls, configurations, and call analysis
-  - Commands: `calls`, `last_transcript`, `export_vapi_tony_config`, `search`, `send_text`
+  - Commands: `calls`, `last-transcript`, `export-vapi-tony-config`, `search`, `send-text`
 
 - **storage.py**: Azure Cosmos DB journal management CLI
-  - Commands: `read_journal`, `append_journal`, `replace_journal`, `list_journal`
+  - Commands: `read-journal`, `append-journal`, `replace-journal`, `list-journal`
 
 - **bus.py**: CLI for transit/bus data (library arrivals, route stops, data downloads)
-  - Commands: `library`, `stops_for_route`, `get_latest_data`
+  - Commands: `library`, `stops-for-route`, `get-latest-data`
 
 - **shared.py**: Shared utilities for VAPI response formatting and authorization
 
@@ -99,13 +99,13 @@ uv tool install --force --editable .  # For global CLI access
 ### Running Tests
 
 ```bash
-# All tests with parallel execution
-pytest -n auto
+# Unit and integration tests
+just test
 
 # Test types (in order of execution)
 just test-unit          # Unit tests first
 just test-integration   # Integration tests second
-just test-e2e          # End-to-end tests last
+just test-e2e          # End-to-end tests last: they call the live server and need TONY_API_KEY
 
 # Coverage
 just test-coverage
@@ -140,7 +140,7 @@ tony export-vapi-tony-config
 tony search "what is the weather in seattle"
 
 # Send test SMS
-tony send_text "Test message" "+12068904339"
+tony send-text "Test message" "+12068904339"
 ```
 
 ### Storage CLI Usage
@@ -153,7 +153,7 @@ storage read-journal
 storage append-journal "New entry content"
 
 # Replace journal (creates backup)
-storage replace-journal /path/to/new_journal.txt
+storage replace-journal --new-journal-path /path/to/new_journal.txt
 ```
 
 ### Testing Endpoints

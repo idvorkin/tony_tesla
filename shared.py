@@ -1,6 +1,5 @@
 """
-Shared utilities and functions used by both tony_server and blog_server.
-This module contains common code to avoid duplication and import dependencies.
+VAPI response formatting and authorization for tony_server.
 """
 
 import os
@@ -9,27 +8,10 @@ from typing import Dict
 from fastapi import HTTPException, Request, status
 from pydantic import BaseModel
 from icecream import ic
-from modal import Image
 
 # Constants
 TONY_API_KEY_NAME = "TONY_API_KEY"
 X_VAPI_SECRET = "x-vapi-secret"
-
-# Modal image configuration for blog server
-modal_storage = "modal_readonly"
-blog_image = (
-    Image.debian_slim(python_version="3.12")
-    .pip_install(
-        [
-            "icecream",
-            "requests",
-            "pydantic",
-            "fastapi[standard]",
-        ]
-    )
-    .add_local_file("shared.py", remote_path="/root/shared.py")
-    .add_local_dir(modal_storage, remote_path="/" + modal_storage)
-)
 
 
 class FunctionCall(BaseModel):
